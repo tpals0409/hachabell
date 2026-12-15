@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하차벨 지난 기록</title>
+<link rel="stylesheet" href="../../human-style/human.css">
+<style>
+  td.n{white-space:nowrap}
+  td.t{white-space:nowrap;color:var(--muted-foreground)}
+</style>
+<body>
+<main>
+<nav><a href="index.html">현황판</a> · <a href="../tickets/plan.md">계획</a> · <a href="../docs/work-log.md">작업 기록</a></nav>
+<h1>하차벨 지난 기록</h1>
+
+<section id="sprints">
+<h2>닫힌 스프린트</h2>
+<ul class="units">
+  <li><details><summary><span>스프린트 0 닫힘(2026-12-15 09:55): 요구를 정리하고 첫 화면을 사용자가 눌러 볼 수 있게 함. 6개 모두 확인 필요 상태로 사용자가 "이대로 닫음"</span><span class="more">티켓 6개</span></summary>
+  <ul class="units">
+    <li><details><summary><span>하차벨 요구 정리</span><span class="st sub">확인 필요</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 명세 <code>f077b80f</code><br>확인 필요: 티켓 파일의 상태 칸이 미확인 제출. 만들었으나 맞춰 보지 못한 조건이 있음. 2026-12-15 09:55 사용자 확인 "이대로 닫음"<br>티켓 <a href="../tickets/S0-T1.md">S0-T1</a></p></details></li>
+    <li><details><summary><span>서울 버스 하차 알림 화면의 용어와 요소 정리</span><span class="st sub">확인 필요</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 명세 <code>f077b80f</code><br>확인 필요: 티켓 파일의 상태 칸이 미확인 제출. 사용자가 정한 용어대로 "정류소"를 "정류장"으로 바꿈. 참고 화면을 직접 보지 않았고 요구 문장 점검을 다른 세션과 맞춰 보지 않음. 2026-12-15 09:55 사용자 확인 "이대로 닫음"<br>티켓 <a href="../tickets/S0-T2.md">S0-T2</a></p></details></li>
+    <li><details><summary><span>하차벨 화면의 색과 글자 크기, 버튼과 목록 모양을 한 장에 정리</span><span class="st sub">확인 필요</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 화면 <code>01902a86</code><br>확인 필요: 티켓 파일의 상태 칸이 미확인 제출. 토큰 값 셋은 보고 때 결정 표에 없었음(뒤에 에이전트가 정한 6번으로 올라감). 2026-12-15 09:55 사용자 확인 "이대로 닫음"<br>티켓 <a href="../tickets/S0-T3.md">S0-T3</a></p></details></li>
+    <li><details><summary><span>버스 승객 화면 세 개의 와이어프레임과 화면 사이 이동</span><span class="st sub">확인 필요</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 화면 <code>01902a86</code><br>확인 필요: 티켓 파일의 상태 칸이 미확인 제출. 알림 끄기 뒤 정류장 고르기로 가는 길은 흐름 표에 없어 에이전트가 정함. 2026-12-15 09:55 사용자 확인 "이대로 닫음"<br>티켓 <a href="../tickets/S0-T4.md">S0-T4</a></p></details></li>
+    <li><details><summary><span>버스 승객이 서울 버스에서 내릴 정류장을 정하고 하차 알림을 받는 첫 화면</span><span class="st sub">확인 필요</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 화면 <code>01902a86</code><br>확인 필요: 티켓 파일의 상태 칸이 미확인 제출. 남은 일은 사용자가 주소에서 직접 눌러 보기. 2026-12-15 09:55 사용자 확인 "이대로 닫음"<br>티켓 <a href="../tickets/S0-T5.md">S0-T5</a></p></details></li>
+    <li><details><summary><span>하차벨이 풀 문제의 왜 트리 끝까지 펼치기</span><span class="st sub">확인 필요</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 명세 <code>f077b80f</code><br>확인 필요: 티켓 파일의 상태 칸이 미확인 제출. 가지 끝 40개 가운데 12개가 답 없음. 2026-12-15 09:55 사용자 확인 "이대로 닫음"<br>티켓 <a href="../tickets/S0-T6.md">S0-T6</a></p></details></li>
+  </ul>
+  </details></li>
+</ul>
+</section>
+
+<section id="user">
+<h2>사용자가 정한 것</h2>
+<table>
+<thead><tr><th>번호</th><th>때</th><th>질문</th><th>답</th></tr></thead>
+<tbody>
+<tr id="D1"><td class="n">1</td><td class="t">2026-12-14 21:04</td><td>만들 것(요청)</td><td>"이번정거장이라는 앱이있거든? 근데, 나는 버스까지 포함해버리고 싶은데"</td></tr>
+<tr id="D2"><td class="n">2</td><td class="t">2026-12-14 21:04</td><td>이번정거장은 누구의 앱인지, 폴더 이름</td><td>"남의 앱, 새로 만듦". "어플이름부터 새롭게 지어야지"</td></tr>
+<tr id="D3"><td class="n">3</td><td class="t">2026-12-14 21:04</td><td>앱 이름</td><td>"하차벨". 스토어에 같은 이름이 있는지는 미확인</td></tr>
+<tr id="D4"><td class="n">4</td><td class="t">2026-12-14 21:06</td><td>다룰 지역</td><td>"서울 뿐 아니라, 경기도도 포함해야해"</td></tr>
+<tr id="D5"><td class="n">5</td><td class="t">2026-12-14 21:06</td><td>다룰 지역(더함)</td><td>"인천도"</td></tr>
+<tr id="D6"><td class="n">6</td><td class="t">2026-12-14 21:11</td><td>잘못 만들었다는 신호</td><td>"알림이 늦거나 안 옴". 내릴 곳에 닿기 전에 알림이 안 오거나 지나친 뒤에 오면 잘못 만든 것</td></tr>
+<tr id="D7"><td class="n">7</td><td class="t">2026-12-14 21:11</td><td>어디서 멈추고 보여 줄지</td><td>"서울 버스 한 흐름 뒤". 서울 버스에서 내릴 정류장을 고르고 알림을 받는 흐름 하나를 눌러 본 뒤 멈춤</td></tr>
+<tr id="D8"><td class="n">8</td><td class="t">2026-12-14 21:11</td><td>알림이 틀리면 어떻게 되돌릴지</td><td>"수정작업 진행해야지". 버스 알림을 끄지 않고 고침</td></tr>
+<tr id="D9"><td class="n">9</td><td class="t">2026-12-14 21:18</td><td>화면 용어 12개</td><td>"정류장". 버스 서는 곳은 정류장. 나머지 11개(하차 알림, 노선, 내릴 정류장, 현재 정류장, 남은 정류장, 알림 켜기, 알림 끄기, 닫기, 노선 고르기, 정류장 고르기, 타고 가는 중)는 그 글자대로</td></tr>
+<tr id="D10"><td class="n">10</td><td class="t">2026-12-14 21:22</td><td>타고 가는 중 화면에서 내릴 정류장과 남은 정류장을 어디에 둘지(<a href="../design-draft/ab/riding/a.html">A</a>, <a href="../design-draft/ab/riding/b.html">B</a>)</td><td>"A". 정류장 줄 위에 둠</td></tr>
+<tr id="D11"><td class="n">11</td><td class="t">2026-12-14 22:02</td><td>무엇으로 만들지</td><td>"아이폰 네이티브로". iPhone 네이티브 앱(Swift)으로 먼저 만들고 Android는 그 뒤. 웹 첫 화면은 흐름 확인용</td></tr>
+<tr id="D12"><td class="n">12</td><td class="t">2026-12-15 07:21</td><td>왜 트리(요청)</td><td>"이제 왜 트리 쭉 만들어봐". 이 글로 스프린트 0에 왜 트리 펼치기 일을 더함</td></tr>
+<tr id="D13"><td class="n">13</td><td class="t">2026-12-15 07:56</td><td>서버를 둘 곳</td><td>"서버가 필요하다면 oci 쓰면 됨". 서버를 두게 되면 OCI에 둠</td></tr>
+<tr id="D14"><td class="n">14</td><td class="t">2026-12-15 09:45</td><td>내릴 곳을 지나친 까닭</td><td>"휴대폰을 보다가", "안내 방송을 못 들어서"</td></tr>
+<tr id="D15"><td class="n">15</td><td class="t">2026-12-15 09:45</td><td>하차벨을 쓸 까닭</td><td>"갈아탈 때 이어서". 지하철에서 버스로 갈아탈 때 내릴 곳을 앱 하나로 이어서 정함</td></tr>
+<tr id="D16"><td class="n">16</td><td class="t">2026-12-15 09:45</td><td>알림이 늦었다고 보는 기준</td><td>"둘 중 하나라도 빠지면". 2정류장 전과 1정류장 전 알림이 둘 다 제때 와야 통과</td></tr>
+<tr id="D17"><td class="n">17</td><td class="t">2026-12-15 09:45</td><td>다이나믹 아일랜드를 요구로 넣을지</td><td>"S2 뒤에 넣음". 요구로 넣고, 만드는 때는 스프린트 2에서 서버를 둘지 정한 뒤</td></tr>
+<tr id="D18"><td class="n">18</td><td class="t">2026-12-15 09:45</td><td>공공데이터포털 인증키</td><td>"너가 aside랑 1password로 발급할 수 있는지 확인해"</td></tr>
+<tr id="D19"><td class="n">19</td><td class="t">2026-12-15 09:55</td><td>스프린트를 열 준비(요청)</td><td>"하차벨 프로젝트에서 스프린트 오픈할 수 있도록 셋업하자". 스프린트 0을 닫고 스프린트 1 계획을 적음</td></tr>
+<tr id="D20"><td class="n">20</td><td class="t">2026-12-15 09:55</td><td>스프린트 0을 닫을지</td><td>"이대로 닫음". 티켓 6개를 지금 상태로 확인하고 닫음. 웹 첫 화면은 눌러 봤다는 답 없이 닫고, 흐름의 고침은 스프린트 1의 iPhone 앱에서 받음</td></tr>
+<tr id="D21"><td class="n">21</td><td class="t">2026-12-15 09:55</td><td>마일스톤 1과 스프린트 1</td><td>"이대로". 마일스톤 1 서울 버스: 서울 버스를 화면을 끈 채 타서 2정류장 전과 1정류장 전 알림이 둘 다 매번 제때 옴. 스프린트 3개. 스프린트 1: 웹 첫 화면의 흐름을 iPhone 앱(Swift)으로 만들고, 470번 정류장 좌표와 휴대폰 위치로 알림을 내서 실제 버스에서 화면을 끈 채 알림을 시험</td></tr>
+<tr id="D22"><td class="n">22</td><td class="t">2026-12-15 09:55</td><td>요구 범위</td><td>"10개 전부 넣음". 남은 요구 10개를 모두 범위에 넣음</td></tr>
+<tr id="D23"><td class="n">23</td><td class="t">2026-12-15 10:01</td><td>스프린트 1을 열지</td><td>"추천대로 진행 (Recommended)". 스프린트 1을 엶</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="agent">
+<h2>에이전트가 대신 정한 것</h2>
+<p>모두 사용자가 바꾸면 바뀜</p>
+<table>
+<thead><tr><th>번호</th><th>때</th><th>정한 것</th><th>까닭</th></tr></thead>
+<tbody>
+<tr id="A1"><td class="n">1</td><td class="t">2026-12-14 21:11</td><td>첫 화면은 버스 승객이 서울 버스에서 내릴 정류장을 고르고 하차 알림을 받는 흐름</td><td>"서울 버스 한 흐름 뒤"(사용자 7번)</td></tr>
+<tr id="A2"><td class="n">2</td><td class="t">2026-12-14 21:11</td><td>완료 기준: 내릴 정류장을 고르고 알림을 켜기까지 3번 누름 이내</td><td>지금 다른 앱에서 몇 번 누르는지는 미확인</td></tr>
+<tr id="A3"><td class="n">3</td><td class="t">2026-12-14 21:11</td><td>첫 화면은 브라우저의 모바일 폭 화면. 서울 버스 노선 하나의 고정 예시로 버스 이동을 흉내 냄</td><td>실시간 버스 정보는 공공데이터포털 인증키가 있어야 하고 발급은 사용자 계정의 일. 대가: 실제 버스에서 알림이 제때 오는지는 첫 화면으로 확인 못 함</td></tr>
+<tr id="A4"><td class="n">4</td><td class="t">2026-12-14 21:18</td><td>하차 알림은 내릴 정류장의 2정류장 전과 1정류장 전. 예시 버스는 5초마다 다음 정류장으로 옮김. 승객은 노선의 첫 정류장에서 탐</td><td>알림 때는 널리 쓰는 버스 앱의 하차 알림과 같게 맞춤</td></tr>
+<tr id="A5"><td class="n">5</td><td class="t">2026-12-14 21:20</td><td>디자인 토큰(색, 둥글기, 간격, 글꼴)의 출발점은 널리 쓰는 금융 앱의 공개 디자인 값. 기본색은 파랑. 흐린 글자는 대비가 더 높은 진한 회색</td><td>흔들리는 버스에서 한눈에 읽는 화면이라 대비가 높은 값을 고름. 노란색은 다른 버스 앱과 닮아 보여 뺌</td></tr>
+<tr id="A6"><td class="n">6</td><td class="t">2026-12-14 21:29</td><td>5번에 없던 값 셋: 제목 글자 24px, 버튼 글자 22px, 하차 알림 뒤를 반쯤 가리는 어두운 막</td><td>버튼의 흰 글자와 파란 바탕의 대비가 낮아 버튼 글자를 크게 둠. 값은 5번과 같은 공개 디자인 값</td></tr>
+<tr id="A7"><td class="n">7</td><td class="t">2026-12-14 21:29</td><td>알림 끄기를 누르면 정류장 고르기로 감. 예시 데이터는 서울 간선 470번의 정류장 12개</td><td>알림을 끄는 까닭이 다른 정류장으로 바꿀 때라서. 알림 끄기 뒤의 화면은 흐름 표에 없었음</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="off">
+<h2>이탈 기록</h2>
+<p>없음</p>
+</section>
+</main>

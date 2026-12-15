@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하차벨</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Pretendard/Pretendard.css">
+<link rel="stylesheet" href="../design-draft/design-system/tokens.css">
+<link rel="stylesheet" href="../design-draft/design-system/components.css">
+<style>
+html, body { margin: 0; height: 100%; background: var(--color-surface-2); }
+body { font: var(--text-body); color: var(--color-text); }
+#app { position: relative; max-width: 480px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: var(--color-surface); }
+.list { flex: 1; overflow-y: auto; }
+.foot { padding: var(--space-lg); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="route" class="list">
+    <button class="row" type="button" id="route-row">470</button>
+  </section>
+
+  <section id="stop" hidden style="display:contents">
+    <div class="list" id="stop-list"></div>
+    <div class="foot"><button class="btn btn-primary" type="button" id="on" disabled>알림 켜기</button></div>
+  </section>
+
+  <section id="riding" hidden style="display:contents">
+    <div class="remaining">
+      <div class="label">내릴 정류장</div>
+      <div class="goal" id="goal-name"></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="list" id="ride-list"></div>
+    <div class="foot" id="off-wrap"><button class="btn btn-secondary" type="button" id="off">알림 끄기</button></div>
+  </section>
+
+  <div class="alert-scrim" id="alert" hidden>
+    <div class="alert" role="alertdialog" aria-labelledby="alert-text">
+      <p id="alert-text"></p>
+      <button class="btn btn-secondary" type="button" id="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="alarm.js"></script>
+<script>
+// 서울 간선 470 서부면허시험장 출발 방면 첫 12개 정류장. 고정 예시 데이터(A3).
+// 출처: 서울시 버스정보시스템 bus.go.kr, 네이버 지도 470번 노선. 2026-12-14 Aside로 확인.
+const STOPS = ['서부면허시험장', '월드컵파크3단지정문', '월드컵파크2단지.에스플렉스센터', '상암DMC홍보관.YTN', '누리꿈스퀘어.MBC', '월드컵파크5단지.상암중고등학교입구', '구룡근린공원', 'DMC첨단산업센터', '수색교', '수색역앞', '디지털미디어시티역', '북가좌동삼거리'];
+// 예시 버스는 5초마다 다음 정류장. 승객은 첫 정류장에서 탐. 가정. 결정 A4
+const MOVE_MS = 5000;
+
+const $ = (id) => document.getElementById(id);
+let current = 0;
+let goal = null;
+let timer = null;
+
+function show(screen) {
+  for (const id of ['route', 'stop', 'riding']) $(id).hidden = id !== screen;
+}
+
+function renderStops() {
+  $('stop-list').replaceChildren(...STOPS.map((name, i) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'row' + (i === current ? ' is-now' : '');
+    row.textContent = name;
+    row.disabled = i <= current;
+    row.setAttribute('aria-pressed', String(i === goal));
+    const tag = i === current ? '현재 정류장' : i === goal ? '내릴 정류장' : '';
+    if (tag) row.insertAdjacentHTML('beforeend', `<span class="tag">${tag}</span>`);
+    row.onclick = () => { goal = i; renderStops(); };
+    return row;
+  }));
+  $('on').disabled = goal === null;
+}
+
+function renderRiding() {
+  const remaining = goal - current;
+  $('goal-name').textContent = STOPS[goal];
+  $('count').textContent = `내릴 정류장까지 ${remaining}정류장`;
+  $('ride-list').replaceChildren(...STOPS.map((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'row' + (i === current ? ' is-now' : '') + (i === goal ? ' is-goal' : '');
+    row.textContent = name;
+    const tag = i === current ? '현재 정류장' : i === goal ? '내릴 정류장' : '';
+    if (tag) row.insertAdjacentHTML('beforeend', `<span class="tag">${tag}</span>`);
+    return row;
+  }));
+  $('ride-list').children[current].scrollIntoView({ block: 'nearest' });
+  $('off-wrap').hidden = remaining === 0;
+}
+
+function arrive() {
+  const text = alertFor(goal - current);
+  if (text) { $('alert-text').textContent = text; $('alert').hidden = false; }
+  if (current === goal) { clearInterval(timer); timer = null; $('alert').hidden = true; }
+  renderRiding();
+}
+
+$('route-row').onclick = () => { renderStops(); show('stop'); };
+
+$('on').onclick = () => {
+  show('riding');
+  arrive();
+  if (current < goal) timer = setInterval(() => { current++; arrive(); }, MOVE_MS);
+};
+
+$('off').onclick = () => {
+  clearInterval(timer);
+  timer = null;
+  $('alert').hidden = true;
+  goal = null;
+  renderStops();
+  show('stop');
+};
+
+$('close').onclick = () => { $('alert').hidden = true; };
+</script>
+</body>
+</html>

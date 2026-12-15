@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Pretendard/Pretendard.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="frame.css">
+<style>
+.stepper .row { min-height: 64px; padding: 20px var(--space-xl) 20px 64px; }
+.stepper .row::before { left: 31px; }
+.stepper .row::after { left: 25px; }
+.stepper .row.is-goal::after, .stepper .row[aria-pressed="true"]::after { left: 22px; }
+.remaining { padding: var(--space-xxl) var(--space-xl) var(--space-xl); border-bottom: 0; }
+.remaining .count { margin-top: var(--space-md); }
+.app .foot { padding: var(--space-xl); padding-bottom: 34px; }
+.app .foot .note { margin-bottom: var(--space-lg); }
+</style>
+</head>
+<body>
+<h1>B</h1>
+<div class="phones">
+<div>
+<div class="phone"><div class="island"></div>
+<div class="app">
+<div class="list stepper">
+<button class="row is-now" disabled>월드컵파크2단지.에스플렉스센터 <span class="tag">현재 정류장</span></button>
+<button class="row">상암DMC홍보관.YTN</button>
+<button class="row">누리꿈스퀘어.MBC</button>
+<button class="row">월드컵파크5단지.상암중고등학교입구</button>
+<button class="row">구룡근린공원</button>
+<button class="row" aria-pressed="true">DMC첨단산업센터 <span class="tag">내릴 정류장</span></button>
+<button class="row">수색교</button>
+<button class="row">수색역앞</button>
+<button class="row">디지털미디어시티역</button>
+<button class="row">북가좌동삼거리</button>
+<button class="row">DMC래미안e편한세상.요진아파트</button>
+<button class="row">모래내시장.가좌역</button>
+<button class="row">사천교</button>
+<button class="row">연희104고지앞.궁동근린공원</button>
+<button class="row">서대문우체국</button>
+<button class="row">연세대앞</button>
+<button class="row">세브란스병원앞</button>
+</div>
+<div class="foot"><button class="btn btn-primary" type="button">알림 켜기</button></div>
+</div></div>
+<p class="cap">정류장 고르기</p>
+</div>
+<div>
+<div class="phone"><div class="island"></div>
+<div class="app">
+<div class="remaining"><div class="label">내릴 정류장</div><div class="goal">DMC첨단산업센터</div><div class="count">내릴 정류장까지 5정류장</div></div>
+<div class="list stepper">
+<div class="row is-past">서부면허시험장</div>
+<div class="row is-past">월드컵파크3단지정문</div>
+<div class="row is-now">월드컵파크2단지.에스플렉스센터 <span class="tag">현재 정류장</span></div>
+<div class="row">상암DMC홍보관.YTN</div>
+<div class="row">누리꿈스퀘어.MBC</div>
+<div class="row">월드컵파크5단지.상암중고등학교입구</div>
+<div class="row">구룡근린공원</div>
+<div class="row is-goal">DMC첨단산업센터 <span class="tag">내릴 정류장</span></div>
+<div class="row">수색교</div>
+<div class="row">수색역앞</div>
+<div class="row">디지털미디어시티역</div>
+<div class="row">북가좌동삼거리</div>
+<div class="row">DMC래미안e편한세상.요진아파트</div>
+<div class="row">모래내시장.가좌역</div>
+<div class="row">사천교</div>
+<div class="row">연희104고지앞.궁동근린공원</div>
+<div class="row">서대문우체국</div>
+</div>
+<div class="foot"><p class="note">앱을 끄면 하차 알림이 오지 않아요</p><button class="btn btn-secondary" type="button">알림 끄기</button></div>
+</div></div>
+<p class="cap">타고 가는 중</p>
+</div>
+</div>
+<table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>줄 높이</td><td>64px</td></tr>
+<tr><td>줄 안쪽 여백(위아래, 오른쪽)</td><td>20px, 24px</td></tr>
+<tr><td>점 자리(줄 왼쪽 여백)</td><td>64px</td></tr>
+<tr><td>남은 정류장 블록 여백</td><td>위 32px, 좌우와 아래 24px, 아래 선 없음</td></tr>
+<tr><td>아래 버튼 영역 여백</td><td>24px</td></tr>
+</table>
+</body>
+</html>

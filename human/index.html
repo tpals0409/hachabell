@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하차벨 현황판</title>
+<link rel="stylesheet" href="../../human-style/human.css">
+<body>
+<main>
+<nav><a href="history.html">지난 기록</a> · <a href="../tickets/plan.md">계획</a></nav>
+<h1>하차벨 현황판</h1>
+
+<section id="now-decide">
+<h2>지금 정할 것</h2>
+<dl class="decide">
+  <dt>질문</dt><dd class="q">공공데이터포털 인증키 발급(스프린트 2 전까지)</dd>
+  <dt>추천</dt><dd>Aside 브라우저에서 <a href="https://www.data.go.kr">공공데이터포털</a>에 로그인해 두기. 그 뒤 활용신청은 에이전트가 진행</dd>
+  <dt>선택지</dt><dd>로그인해 두기 · 나중에</dd>
+</dl>
+</section>
+
+<section id="now-units">
+<h2>끝난 것과 남은 것</h2>
+<p class="summary">스프린트 1 진행 중(2026-12-15 10:01 엶): 4개 중 0개 끝남</p>
+<p>마일스톤 1 서울 버스(스프린트 3개 계획): 서울 버스를 화면을 끈 채 타서 2정류장 전과 1정류장 전 알림이 둘 다 매번 제때 옴. 스프린트 1: 웹 첫 화면의 흐름을 iPhone 네이티브(Swift)로 만들고 470번 정류장 좌표와 휴대폰 위치로 알림을 내서 실제 버스에서 백그라운드 알림을 시험</p>
+<ul class="units">
+  <li><details><summary><span>iPhone 판의 통과 기준과 시스템 요구(화면이 꺼진 동안의 알림, 탄 정류장), 용어집과 요소 표 고침</span><span class="st none">시작 전</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 명세 <code>dce09697</code><br>시작 전: 맡은 세션이 아직 티켓 파일을 만들지 않음. 티켓 파일은 체크인 때 생김</p></details></li>
+  <li><details><summary><span>노선 고르기, 정류장 고르기, 타고 가는 중을 Swift로 만든 iPhone 앱 첫 판(470번 고정 데이터)</span><span class="st none">시작 전</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 화면 <code>289ec642</code><br>시작 전: 맡은 세션이 아직 티켓 파일을 만들지 않음. 티켓 파일은 체크인 때 생김</p></details></li>
+  <li><details><summary><span>470번 정류장 좌표와 휴대폰 위치로 내는 하차 알림과 화면이 꺼진 동안의 알림</span><span class="st none">시작 전</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 화면 <code>289ec642</code><br>시작 전: 맡은 세션이 아직 티켓 파일을 만들지 않음. 티켓 파일은 체크인 때 생김</p></details></li>
+  <li><details><summary><span>실제 470번 탑승 시험의 기록(2정류장 전과 1정류장 전 알림이 온 자리). 타는 사람은 사용자</span><span class="st none">시작 전</span><span class="more">근거</span></summary><p class="basis">맡은 쪽: 화면 <code>289ec642</code><br>시작 전: 맡은 세션이 아직 티켓 파일을 만들지 않음. 티켓 파일은 체크인 때 생김</p></details></li>
+</ul>
+</section>
+
+<section id="now-open">
+<h2>열어 볼 것</h2>
+<ul class="open">
+  <li><a href="http://localhost:8765/implementation/index.html">웹 첫 화면: 내릴 정류장 고르기부터 하차 알림까지</a>. 지금 꺼져 있음. 켜기: <code>cd /Users/kimsemin/harness/도구/hachabell &amp;&amp; python3 -m http.server 8765</code></li>
+  <li><a href="../docs/why.md">왜 표</a></li>
+  <li><a href="../design-draft/design-system/index.html">하차벨 디자인 시스템</a></li>
+</ul>
+</section>
+</main>

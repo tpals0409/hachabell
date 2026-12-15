@@ -1,0 +1,79 @@
+/* 2026-12-15 design-system/tokens.css와 components.css의 사본. Janus가 비교 폴더 밖 파일을 내주지 않아 둠 */
+/* 하차벨 디자인 토큰. 화면과 디자인 시스템 페이지가 읽는 값의 한 원천.
+   출발점: 토스(ui-ref company, oh-my-design이 정리한 공개 값). 작업 기록 결정 A5. */
+
+:root {
+  /* 색 */
+  --color-primary: #3182f6;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e8f3ff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f6;
+  --color-text: #191f28;
+  /* 토스 #8b95a1은 대비 3.04:1. 흔들리는 버스에서 읽으려고 토스증권 #4e5968(7.11:1). A5 */
+  --color-muted: #4e5968;
+  --color-border: #e5e8eb;
+  --color-danger: #e42939;
+  --color-scrim: rgb(25 31 40 / 0.5);
+
+  /* 둥글기 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-button: 16px;
+
+  /* 간격 */
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  /* 글꼴 */
+  --font-sans: "Pretendard", system-ui, sans-serif;
+  --text-body: 400 16px/24px var(--font-sans);
+  /* 흰 글자/primary 대비 3.71:1은 큰 글자(굵게 18.66px 이상)만 AA. 버튼 글자는 토스 h4 */
+  --text-button: 600 22px/33px var(--font-sans);
+  --text-title: 600 24px/36px var(--font-sans);
+}
+/* 하차벨 컴포넌트. 값은 tokens.css의 변수만 씀. */
+
+/* 목록 줄 */
+.row, .btn, .alert { box-sizing: border-box; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
+  width: 100%; min-height: 56px; padding: var(--space-lg);
+  border: 0; border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-text);
+  font: var(--text-body); text-align: left;
+}
+button.row { cursor: pointer; }
+button.row:active { background: var(--color-surface-2); }
+.row[aria-pressed="true"] { background: var(--color-primary-soft); box-shadow: inset 0 0 0 2px var(--color-primary); font-weight: 600; }
+.row:disabled { color: var(--color-muted); cursor: default; }
+.row.is-now { background: var(--color-primary-soft); box-shadow: inset 4px 0 0 var(--color-primary); font-weight: 600; }
+.row.is-goal { box-shadow: inset 0 0 0 2px var(--color-primary); font-weight: 600; }
+.row.is-now.is-goal { box-shadow: inset 4px 0 0 var(--color-primary), inset 0 0 0 2px var(--color-primary); }
+.row .tag { color: var(--color-muted); font-weight: 400; white-space: nowrap; }
+
+/* 버튼 */
+.btn {
+  display: block; width: 100%; padding: var(--space-lg);
+  border: 0; border-radius: var(--radius-button);
+  font: var(--text-button); cursor: pointer;
+}
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-secondary { background: var(--color-surface-2); color: var(--color-text); }
+.btn:active { filter: brightness(0.92); }
+.btn:disabled { background: var(--color-surface-2); color: var(--color-muted); cursor: default; filter: none; }
+
+/* 남은 정류장 */
+.remaining { padding: var(--space-lg); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.remaining .label { font: var(--text-body); color: var(--color-muted); }
+.remaining .goal { font: var(--text-body); font-weight: 600; color: var(--color-text); }
+.remaining .count { font: var(--text-title); color: var(--color-text); margin-top: var(--space-xs); }
+
+/* 하차 알림 */
+.alert-scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-xl); background: var(--color-scrim); }
+.alert { width: 100%; padding: var(--space-xl); border-radius: var(--radius-button); background: var(--color-surface); }
+.alert p { margin: 0 0 var(--space-xl); font: var(--text-title); color: var(--color-text); }

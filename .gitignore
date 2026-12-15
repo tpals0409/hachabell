@@ -1,0 +1,15 @@
+.DS_Store
+/reference/
+scratchpad/
+node_modules/
+dist/
+build/
+target/
+.env
+.env.*
+!.env.example
+
+# 인증키 설정 파일
+implementation/ios/Config/Secrets.xcconfig
+implementation/server/deploy/hachabell-api-keys.sealedsecret.yaml
+.serena/

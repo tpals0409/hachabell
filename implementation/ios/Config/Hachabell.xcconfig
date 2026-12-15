@@ -1,0 +1,4 @@
+// 앱 타깃의 기본 설정. 앱에는 인증키를 두지 않음(인증키는 중계 서버 implementation/server만 읽음).
+// 중계 서버 바탕 주소. Mac 시험은 http://127.0.0.1:8787, 에테르는 https://<도메인 미정>(docs/requirements.md 5-2절).
+// xcconfig에서 //는 주석이라 $()로 끊어 씀.
+RELAY_BASE = http:/$()/127.0.0.1:8787

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타고 가는 중</title>
+<style>
+body { margin: 0; padding: 24px; background: #fff; font-family: system-ui, sans-serif; color: #000; }
+.phone { position: relative; width: 360px; height: 720px; border: 2px solid #999; display: flex; flex-direction: column; }
+.box { background: #ddd; border: 1px solid #999; margin: 8px; padding: 12px; }
+.title { font-weight: bold; }
+.list { flex: 1; overflow: hidden; margin: 8px; border: 1px solid #999; }
+.stop { padding: 12px; border-bottom: 1px solid #bbb; background: #eee; }
+.stop.now { background: #999; font-weight: bold; }
+.stop.goal { border: 2px solid #555; }
+.big { font-size: 24px; font-weight: bold; }
+.btn { background: #bbb; border: 1px solid #777; margin: 8px; padding: 16px; text-align: center; }
+.alert { position: absolute; left: 24px; right: 24px; top: 260px; background: #ccc; border: 2px dashed #555; padding: 16px; }
+.alert .btn { margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="list"><div class="stop">정류장 1</div><div class="stop">정류장 2</div><div class="stop">정류장 3</div><div class="stop now">정류장 4 · 현재 정류장</div><div class="stop">정류장 5</div><div class="stop goal">정류장 6 · 내릴 정류장</div><div class="stop">정류장 7</div><div class="stop">정류장 8</div></div>
+<div class="box"><div>내릴 정류장</div><div class="title">정류장 6</div><div class="big">내릴 정류장까지 2정류장</div></div>
+<div class="btn">알림 끄기</div>
+<div class="alert"><div class="big">2정류장 뒤 내려요</div><div class="btn">닫기</div></div>
+</div>
+</body>
+</html>

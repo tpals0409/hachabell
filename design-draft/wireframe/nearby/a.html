@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타는 곳 근처 알림</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Pretendard/Pretendard.css">
+<style>
+/* 하차벨 디자인 토큰. 화면과 디자인 시스템 페이지가 읽는 값의 한 원천.
+   출발점: 토스(ui-ref company, oh-my-design이 정리한 공개 값). 작업 기록 결정 A5. */
+
+:root {
+  /* 색 */
+  --color-primary: #3182f6;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e8f3ff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f6;
+  --color-text: #191f28;
+  /* 토스 #8b95a1은 대비 3.04:1. 흔들리는 버스에서 읽으려고 토스증권 #4e5968(7.11:1). A5 */
+  --color-muted: #4e5968;
+  --color-border: #e5e8eb;
+  --color-danger: #e42939;
+  --color-scrim: rgb(25 31 40 / 0.5);
+
+  /* 둥글기 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-button: 16px;
+
+  /* 간격 */
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  /* 정류장 줄(ab/density B, 2026-12-15 사용자가 고름) */
+  --row-min-height: 64px;
+  --row-pad-y: 20px;
+
+  /* 글꼴 */
+  --font-sans: "Pretendard", system-ui, sans-serif;
+  --text-body: 400 16px/24px var(--font-sans);
+  /* 흰 글자/primary 대비 3.71:1은 큰 글자(굵게 18.66px 이상)만 AA. 버튼 글자는 토스 h4 */
+  --text-button: 600 22px/33px var(--font-sans);
+  --text-title: 600 24px/36px var(--font-sans);
+  /* 남은 정류장 글의 숫자만(ab/emphasis B, 2026-12-15 사용자가 고름) */
+  --text-count: 600 56px/56px var(--font-sans);
+
+  /* 아이콘(SF Symbols, D38). 줄 앞 아이콘은 md, 버튼과 글 곁 아이콘은 sm */
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --icon-color: var(--color-muted);
+  --icon-color-strong: var(--color-primary);
+}
+/* 하차벨 컴포넌트. 값은 tokens.css의 변수만 씀. */
+
+/* 목록 줄 */
+.row, .btn, .alert { box-sizing: border-box; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
+  width: 100%; min-height: var(--row-min-height); padding: var(--row-pad-y) var(--space-xl);
+  border: 0; border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-text);
+  font: var(--text-body); text-align: left;
+}
+button.row { cursor: pointer; }
+button.row:active { background: var(--color-surface-2); }
+.row[aria-pressed="true"] { background: var(--color-primary-soft); box-shadow: inset 0 0 0 2px var(--color-primary); font-weight: 600; }
+.row:disabled { color: var(--color-muted); cursor: default; }
+.row.is-now { background: var(--color-primary-soft); box-shadow: inset 4px 0 0 var(--color-primary); font-weight: 600; }
+.row.is-goal { box-shadow: inset 0 0 0 2px var(--color-primary); font-weight: 600; }
+.row.is-now.is-goal { box-shadow: inset 4px 0 0 var(--color-primary), inset 0 0 0 2px var(--color-primary); }
+.row .tag { color: var(--color-muted); font-weight: 400; white-space: nowrap; }
+
+/* 버튼 */
+.btn {
+  display: block; width: 100%; padding: var(--space-lg);
+  border: 0; border-radius: var(--radius-button);
+  font: var(--text-button); cursor: pointer;
+}
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-secondary { background: var(--color-surface-2); color: var(--color-text); }
+.btn:active { filter: brightness(0.92); }
+.btn:disabled { background: var(--color-surface-2); color: var(--color-muted); cursor: default; filter: none; }
+
+/* 남은 정류장 */
+.remaining { padding: var(--space-xxl) var(--space-xl) var(--space-xl); background: var(--color-surface); }
+.remaining .label { font: var(--text-body); color: var(--color-muted); }
+.remaining .goal { font: var(--text-body); font-weight: 600; color: var(--color-text); }
+.remaining .count { display: flex; align-items: baseline; gap: 2px; font: var(--text-title); color: var(--color-text); margin-top: var(--space-md); }
+.remaining .count .num { font: var(--text-count); }
+.remaining .goal-top { font: var(--text-title); } /* 이름표 없이 내릴 정류장 이름을 위에 크게(ab/riding-head B, D41) */
+
+/* 아래 버튼 영역(ab/density B). 화면 맨 아래의 알림 켜기, 알림 끄기와 그 위 글 */
+.foot { padding: var(--space-xl); background: var(--color-surface); }
+.foot .note { margin: 0 0 var(--space-lg); font: var(--text-body); color: var(--color-muted); }
+
+/* 하차 알림 */
+.alert-scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-xl); background: var(--color-scrim); }
+.alert { width: 100%; padding: var(--space-xl); border-radius: var(--radius-button); background: var(--color-surface); }
+.alert p { margin: 0 0 var(--space-xl); font: var(--text-title); color: var(--color-text); }
+
+/* 정류장 세로 스테퍼(ab/stepper B, 여백은 ab/density B, 2026-12-15 사용자가 고름). 정류장 줄을 담은 목록에 .stepper를 붙이면 켜짐.
+   줄 아래 선, 현재 정류장 바탕과 막대, 내릴 정류장 테두리 상자 대신 세로 선 하나와 정류장마다 점.
+   누르는 자리는 줄 전체. 버스 자리는 점 위에만(점과 점 사이에 그리지 않음). */
+.stepper .row { position: relative; padding-left: 64px; border-bottom: 0; }
+.stepper .row::before { content: ""; position: absolute; left: 31px; top: 0; bottom: 0; width: 2px; background: var(--color-border); }
+.stepper .row:first-child::before { top: 50%; }
+.stepper .row:last-child::before { bottom: 50%; }
+.stepper .row::after { content: ""; position: absolute; left: 25px; top: 50%; width: 14px; height: 14px; margin-top: -7px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--color-muted); background: var(--color-surface); }
+.stepper .row.is-past { color: var(--color-muted); }
+.stepper .row.is-past::after { border-color: var(--color-border); background: var(--color-border); }
+.stepper .row.is-now, .stepper .row.is-goal, .stepper .row[aria-pressed="true"] { background: var(--color-surface); box-shadow: none; }
+.stepper .row.is-now::after { border-color: var(--color-primary); background: var(--color-primary); }
+.stepper .row.is-goal::after, .stepper .row[aria-pressed="true"]::after { left: 22px; width: 20px; height: 20px; margin-top: -10px; border: 5px solid var(--color-primary); background: var(--color-surface); }
+.stepper button.row:active { background: var(--color-surface-2); }
+/* 내릴 정류장 표시는 벨(ab/identity B, D50 뒤. 정류장 고르기의 고른 줄도 A15). 줄 안에 .goal-bell svg(bell.fill)를 넣고 고리 점은 숨김 */
+.stepper .row.is-goal::after, .stepper .row[aria-pressed="true"]::after { display: none; }
+.stepper .row.is-goal .goal-bell, .stepper .row[aria-pressed="true"] .goal-bell { position: absolute; left: 20px; top: 50%; margin-top: -12px; color: var(--color-primary); background: var(--color-surface); border-radius: 50%; }
+/* 내릴 정류장 줄을 스크롤 목록(.list)의 보이는 끝에 고정(ab/riding-dest B, D43). 아래에 있으면 아래 끝, 지나치면 위 끝 */
+.list.stepper .row.is-goal { position: sticky; top: 0; bottom: 0; z-index: 1; box-shadow: 0 -1px 0 var(--color-border), 0 1px 0 var(--color-border); }
+
+/* 아이콘(D38). SwiftUI에서는 Image(systemName:). 뜻이 한 가지인 아이콘만 글자를 대신함 */
+.icon { width: var(--icon-md); height: var(--icon-md); flex: none; fill: currentColor; color: var(--icon-color); }
+.icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
+.icon-strong { color: var(--icon-color-strong); }
+.btn .icon, .icon-inherit { color: currentColor; }
+.with-icon { display: inline-flex; align-items: center; gap: var(--space-md); vertical-align: middle; }
+.row .lead { display: flex; align-items: center; gap: var(--space-lg); min-width: 0; }
+
+
+body { margin: 0; padding: 24px; background: #d9dce0; color: var(--color-text); font: var(--text-body); }
+.phones { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 48px; box-shadow: 0 0 0 10px #111; background: var(--color-surface); }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 2; }
+.app { display: flex; flex-direction: column; height: 100%; padding-top: 59px; box-sizing: border-box; }
+.list { flex: 1; overflow-y: auto; scrollbar-width: none; }
+.list::-webkit-scrollbar { display: none; }
+.app .foot { padding-bottom: 34px; }
+.cap { margin: 12px 0 0; font-size: 14px; color: #4e5968; max-width: 390px; }
+.sec { padding: var(--space-lg) var(--space-xl) var(--space-md); font: var(--text-body); font-weight: 600; color: var(--color-muted); }
+.row .sub { display: block; font-weight: 400; color: var(--color-muted); word-break: keep-all; }
+.row .main { display: block; }
+.row .chip { flex: none; display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; box-sizing: border-box; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-button); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+.row .go { color: var(--color-muted); }
+.field { margin: var(--space-md) var(--space-xl); padding: var(--space-lg); border-radius: var(--radius-md); background: var(--color-surface-2); color: var(--color-text); }
+.field .ph { color: var(--color-muted); }
+/* D53: 첫 화면 검색 칸 위 제목을 빼고 묶음 사이 여백(.sec 위 여백과 같은 --space-lg) */
+.field.find { margin-top: var(--space-lg); }
+.field .val { display: flex; align-items: center; gap: var(--space-md); }
+.field b { display: block; font-weight: 400; font-size: 14px; color: var(--color-muted); }
+.lock { background: radial-gradient(120% 80% at 80% 20%, #1d3fa8 0%, #0b1a4a 45%, #03120f 70%), #03120f; color: #fff; font-family: -apple-system, system-ui, sans-serif; }
+.lock .date { position: absolute; top: 96px; width: 100%; text-align: center; font-size: 21px; font-weight: 600; opacity: .85; }
+.lock .time { position: absolute; top: 124px; line-height: 1; width: 100%; text-align: center; font-size: 104px; font-weight: 600; opacity: .85; }
+.noti { position: absolute; left: 12px; right: 12px; bottom: 150px; padding: 14px; border-radius: 24px; background: rgb(40 50 50 / 0.72); }
+.noti .top { display: flex; gap: 12px; align-items: flex-start; }
+.noti .appicon { width: 38px; height: 38px; border-radius: 9px; background: #e9e9eb; flex: none; }
+.noti .appname { display: block; font-size: 13px; opacity: .7; }
+.noti b { display: block; font-size: 15px; }
+.noti .body { display: block; font-size: 15px; line-height: 1.35; }
+.noti .act { display: flex; align-items: center; justify-content: center; gap: var(--space-sm);
+ margin-top: 12px; padding: 12px; border-radius: 14px; background: rgb(255 255 255 / 0.15); text-align: center; font-size: 15px; font-weight: 600; }
+
+</style>
+</head>
+<body>
+
+<div class="phones">
+<div><div class="phone lock"><div class="island"></div>
+<div class="date">12월 15일 (화)</div><div class="time">8:12</div>
+<div class="noti"><div class="top"><div class="appicon"></div><div><span class="appname">하차벨</span><b>디지털미디어시티역</b><span class="body">이번 270 2분<br>다음 470 4분</span></div></div><div class="act"><svg class="icon icon-sm icon-inherit" viewBox="0 0 24 24" aria-hidden="true" data-sf="bell.fill"><path d="M12 2.5a6 6 0 0 0-6 6V13l-2 3.2V17.5h16v-1.3L18 13V8.5a6 6 0 0 0-6-6zM9.2 19a2.8 2.8 0 0 0 5.6 0z"/></svg>알림 켜기</div></div>
+</div></div>
+<div><div class="phone lock"><div class="island"></div>
+<div class="date">12월 15일 (화)</div><div class="time">8:12</div>
+<div class="noti"><div class="top"><div class="appicon"></div><div><span class="appname">하차벨</span><b>디지털미디어시티</b><span class="body">6호선 신내행 이번 2분, 다음 9분</span></div></div><div class="act"><svg class="icon icon-sm icon-inherit" viewBox="0 0 24 24" aria-hidden="true" data-sf="bell.fill"><path d="M12 2.5a6 6 0 0 0-6 6V13l-2 3.2V17.5h16v-1.3L18 13V8.5a6 6 0 0 0-6-6zM9.2 19a2.8 2.8 0 0 0 5.6 0z"/></svg>알림 켜기</div></div>
+</div></div>
+<div><div class="phone lock"><div class="island"></div>
+<div class="date">12월 15일 (화)</div><div class="time">0:48</div>
+<div class="noti"><div class="top"><div class="appicon"></div><div><span class="appname">하차벨</span><b>디지털미디어시티역</b><span class="body">도착 정보 없음</span></div></div><div class="act"><svg class="icon icon-sm icon-inherit" viewBox="0 0 24 24" aria-hidden="true" data-sf="bell.fill"><path d="M12 2.5a6 6 0 0 0-6 6V13l-2 3.2V17.5h16v-1.3L18 13V8.5a6 6 0 0 0-6-6zM9.2 19a2.8 2.8 0 0 0 5.6 0z"/></svg>알림 켜기</div></div>
+</div></div>
+</div>
+</body>
+</html>

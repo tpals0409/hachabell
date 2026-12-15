@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Pretendard/Pretendard.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="frame.css">
+<style>
+.app .foot { padding: var(--space-lg); padding-bottom: 34px; }
+.app .foot .note { margin-bottom: var(--space-md); }
+/* 세로 스테퍼: 줄 테두리와 바탕 대신 세로 선 하나와 정류장마다 점. 색은 tokens.css의 것만 */
+.row { position: relative; padding-left: 56px; border-bottom: 0; }
+.row::before { content: ""; position: absolute; left: 27px; top: 0; bottom: 0; width: 2px; background: var(--color-border); }
+.list .row:first-child::before { top: 50%; }
+.row::after { content: ""; position: absolute; left: 21px; top: 50%; width: 14px; height: 14px; margin-top: -7px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--color-muted); background: var(--color-surface); }
+.row.is-past { color: var(--color-muted); }
+.row.is-past::after { border-color: var(--color-border); background: var(--color-border); }
+.row.is-now, .row.is-goal, .row[aria-pressed="true"] { background: var(--color-surface); box-shadow: none; }
+.row.is-now::after { border-color: var(--color-primary); background: var(--color-primary); }
+.row.is-goal::after, .row[aria-pressed="true"]::after { left: 18px; width: 20px; height: 20px; margin-top: -10px; border: 5px solid var(--color-primary); background: var(--color-surface); }
+button.row:active { background: var(--color-surface-2); }
+</style>
+</head>
+<body>
+<h1>B</h1>
+<div class="phones">
+<div>
+<div class="phone"><div class="island"></div>
+<div class="app">
+<div class="list">
+<button class="row is-now" disabled>월드컵파크2단지.에스플렉스센터 <span class="tag">현재 정류장</span></button>
+<button class="row">상암DMC홍보관.YTN</button>
+<button class="row">누리꿈스퀘어.MBC</button>
+<button class="row">월드컵파크5단지.상암중고등학교입구</button>
+<button class="row">구룡근린공원</button>
+<button class="row is-pick" aria-pressed="true">DMC첨단산업센터 <span class="tag">내릴 정류장</span></button>
+<button class="row">수색교</button>
+<button class="row">수색역앞</button>
+<button class="row">디지털미디어시티역</button>
+<button class="row">북가좌동삼거리</button>
+<button class="row">DMC래미안e편한세상.요진아파트</button>
+<button class="row">모래내시장.가좌역</button>
+<button class="row">사천교</button>
+<button class="row">연희104고지앞.궁동근린공원</button>
+<button class="row">서대문우체국</button>
+<button class="row">연세대앞</button>
+<button class="row">세브란스병원앞</button>
+</div>
+<div class="foot"><button class="btn btn-primary" type="button">알림 켜기</button></div>
+</div></div>
+<p class="cap">정류장 고르기</p>
+</div>
+<div>
+<div class="phone"><div class="island"></div>
+<div class="app">
+<div class="remaining"><div class="label">내릴 정류장</div><div class="goal">DMC첨단산업센터</div><div class="count">내릴 정류장까지 5정류장</div></div>
+<div class="list">
+<div class="row is-past">서부면허시험장</div>
+<div class="row is-past">월드컵파크3단지정문</div>
+<div class="row is-now">월드컵파크2단지.에스플렉스센터 <span class="tag">현재 정류장</span></div>
+<div class="row">상암DMC홍보관.YTN</div>
+<div class="row">누리꿈스퀘어.MBC</div>
+<div class="row">월드컵파크5단지.상암중고등학교입구</div>
+<div class="row">구룡근린공원</div>
+<div class="row is-goal">DMC첨단산업센터 <span class="tag">내릴 정류장</span></div>
+<div class="row">수색교</div>
+<div class="row">수색역앞</div>
+<div class="row">디지털미디어시티역</div>
+<div class="row">북가좌동삼거리</div>
+<div class="row">DMC래미안e편한세상.요진아파트</div>
+<div class="row">모래내시장.가좌역</div>
+<div class="row">사천교</div>
+<div class="row">연희104고지앞.궁동근린공원</div>
+<div class="row">서대문우체국</div>
+</div>
+<div class="foot"><p class="note">앱을 끄면 하차 알림이 오지 않아요</p><button class="btn btn-secondary" type="button">알림 끄기</button></div>
+</div></div>
+<p class="cap">타고 가는 중</p>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* 하차벨 지하철 화면에만 더하는 토큰. design-system/tokens.css 뒤에 읽음.
+   노선 색 값은 서울 지하철 노선 색으로 알려진 값이고 운영기관 원문과 대조하지 않음(미확인).
+   경의중앙선 색은 흰 바탕 대비가 3:1보다 낮아 색만으로 뜻을 맡기지 않고 줄 글자에 노선 이름을 둠. */
+
+:root {
+  --color-line-6: #cd7c2f;          /* 6호선. 흰 바탕 대비 약 3.2:1. 미확인 */
+  --color-line-gyeongui: #77c4a3;   /* 경의중앙선. 흰 바탕 대비 약 2.0:1. 미확인 */
+  --color-line-arex: #0090d2;       /* 공항철도. 흰 바탕 대비 약 3.6:1. 미확인 */
+}
+
+/* 노선 아이콘(tram.fill)을 그 노선 색으로 */
+.icon.line-6 { color: var(--color-line-6); }
+.icon.line-gyeongui { color: var(--color-line-gyeongui); }
+.icon.line-arex { color: var(--color-line-arex); }
+
+/* 열차 고르기 줄의 남은 시간. 숫자는 줄 글자보다 굵게 */
+.row .eta { font-weight: 600; }
