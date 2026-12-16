@@ -2,10 +2,10 @@
 
 읽은 사람이 할 수 있어야 하는 일: Mac에서 서버 띄우기. 에테르에 올리기.
 
-- 기준: `docs/requirements.md` 5-2절(R1~R5). 스택: Go 표준 라이브러리, 바깥 의존성 0개.
+- 기준: `docs/requirements.md` 5-2절(R1~R9). 스택: Go 표준 라이브러리, 바깥 의존성 0개.
 - 인증키: 환경 변수 `DATA_GO_KR_KEY_ENCODED`, `SEOUL_OPENAPI_KEY`, `SEOUL_SUBWAY_KEY`. 하나라도 비면 종료 코드 2로 멈춤.
-- 받아 두는 초: `TTL_R1`~`TTL_R5` 환경 변수로 덮어씀. 기본값은 5-2절 표.
-- 하루 선(SR-56): 단위 `BUS_ROUTES`, `BUS_STATIONS`, `SUBWAY_LIST`, `SUBWAY_LIVE`(R4와 R5를 함께 셈)마다 한도 `LIMIT_<단위>`(기본 1,000)의 95%. 시험은 `LINE_<단위>`로 선을 바로 줌. 셈은 한국 시각 0시에 다시 시작. 선에 닿으면 받아 둔 응답을 주고, 없으면 503. 로그는 `"kind":"limit"`.
+- 받아 두는 초: `TTL_R1`~`TTL_R9` 환경 변수로 덮어씀. 기본값은 5-2절 표.
+- 하루 선(SR-56): 단위 `BUS_ROUTES`, `BUS_STATIONS`, `BUS_STOP_NAME`(R6), `BUS_STOP_UID`(R7과 R8을 함께 셈), `BUS_POS`(R9), `SUBWAY_LIST`, `SUBWAY_LIVE`(R4와 R5를 함께 셈)마다 한도 `LIMIT_<단위>`(기본 1,000)의 95%. 시험은 `LINE_<단위>`로 선을 바로 줌. 셈은 한국 시각 0시에 다시 시작. 선에 닿으면 받아 둔 응답을 주고, 없으면 503. 로그는 `"kind":"limit"`.
 - 로그: 한 줄에 JSON 하나. `"kind":"upstream"` 한 줄이 원 API 호출 1회. `"kind":"request"`는 앱 요청.
 - 응답 머리: `Age`(받은 뒤 지난 초), `X-Cache`(`MISS`, `HIT`, `SHARED`, `STALE`), `Cache-Control`.
 

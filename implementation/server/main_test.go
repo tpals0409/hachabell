@@ -42,14 +42,24 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]any{"msgHeader": map[string]string{"headerCd": "0"}, "msgBody": map[string]any{"itemList": items}})
 	case strings.HasSuffix(p, "/getStaionByRoute"):
 		w.Write([]byte(`{"msgHeader":{"headerCd":"0"},"msgBody":{"itemList":[{"seq":"1","stationNm":"x"}]}}`))
+	case strings.HasSuffix(p, "/getBusPosByRtid"):
+		w.Write([]byte(`{"msgHeader":{"headerCd":"0"},"msgBody":{"itemList":[{"vehId":"113062016","plainNo":"서울74사7608","sectOrd":"11","lastStnId":"111000007","stopFlag":"0"},{"vehId":"113062120","plainNo":"서울75사1364","sectOrd":"5","lastStnId":"113000204","stopFlag":"1"}]}}`))
+	case strings.HasSuffix(p, "/getStationByName"):
+		if r.URL.Query().Get("stSrch") == "시청" {
+			w.Write([]byte(`{"msgHeader":{"headerCd":"0"},"msgBody":{"itemList":[{"stNm":"시청역","arsId":"02001"},{"stNm":"시청","arsId":"0"},{"stNm":"시청역.덕수궁","arsId":"02002"},{"stNm":"서울시청","arsId":"02003"}]}}`))
+		} else {
+			w.Write([]byte(`{"msgHeader":{"headerCd":"4"},"msgBody":{"itemList":null}}`))
+		}
+	case strings.HasSuffix(p, "/getStationByUid"):
+		w.Write([]byte(`{"msgHeader":{"headerCd":"0"},"msgBody":{"itemList":[{"busRouteId":"100100499","rtNm":"7212","staOrd":"137","adirection":"은평차고지","arrmsg1":"회차대기","traTime1":"11820"},{"busRouteId":"100100499","rtNm":"7212","staOrd":"5","adirection":"극동","arrmsg1":"3분후[1번째 전]","traTime1":"180"}]}}`))
 	case strings.Contains(p, "/SearchSTNBySubwayLineInfo/"):
 		if strings.HasSuffix(p, "06호선") {
-			w.Write([]byte(`{"SearchSTNBySubwayLineInfo":{"RESULT":{"CODE":"INFO-000"},"row":[{"STATION_NM":"대흥(서강대앞)","LINE_NUM":"06호선","FR_CODE":"624","STATION_CD":"2624"},{"STATION_NM":"공덕","LINE_NUM":"06호선","FR_CODE":"626","STATION_CD":"2626"}]}}`))
+			w.Write([]byte(`{"SearchSTNBySubwayLineInfo":{"RESULT":{"CODE":"INFO-000"},"row":[{"STATION_NM":"대흥(서강대앞)","LINE_NUM":"06호선","FR_CODE":"624","STATION_CD":"2624"},{"STATION_NM":"공덕","LINE_NUM":"06호선","FR_CODE":"626","STATION_CD":"2626"},{"STATION_NM":"응암","LINE_NUM":"06호선","FR_CODE":"610","STATION_CD":"2611"}]}}`))
 		} else {
 			w.Write([]byte(`{"RESULT":{"CODE":"INFO-200"}}`))
 		}
 	case strings.Contains(p, "/realtimeStationArrival/ALL/"):
-		w.Write([]byte(`{"errorMessage":{"code":"INFO-000"},"realtimeArrivalList":[{"statnNm":"대흥(서강대앞)","btrainNo":"1"},{"statnNm":"공덕","btrainNo":"2"},{"statnNm":"대흥(서강대앞)","btrainNo":"3"}]}`))
+		w.Write([]byte(`{"errorMessage":{"code":"INFO-000"},"realtimeArrivalList":[{"statnNm":"대흥(서강대앞)","btrainNo":"1"},{"statnNm":"공덕","btrainNo":"2"},{"statnNm":"대흥(서강대앞)","btrainNo":"3"},{"statnNm":"응암순환(상선)","statnId":"1006000610","btrainNo":"4"}]}`))
 	default:
 		w.Write([]byte(`{"errorMessage":{"code":"INFO-000","message":"key LIVEKEY456 FAKE+KEY=="},"realtimePositionList":[],"realtimeArrivalList":[]}`))
 	}
@@ -61,7 +71,7 @@ func setup(t *testing.T) (*relay, *fake, *bytes.Buffer) {
 	up := httptest.NewServer(f)
 	t.Cleanup(up.Close)
 	var logs bytes.Buffer
-	cfg := &config{busBase: up.URL, listBase: up.URL, liveBase: up.URL, busKey: fakeKey, listKey: "LISTKEY123", liveKey: "LIVEKEY456"}
+	cfg := &config{busBase: up.URL, stopBase: up.URL, posBase: up.URL, listBase: up.URL, liveBase: up.URL, busKey: fakeKey, listKey: "LISTKEY123", liveKey: "LIVEKEY456"}
 	return newRelay(cfg, log.New(&logs, "", 0)), f, &logs
 }
 
@@ -242,5 +252,98 @@ func TestArrivalsFromAll(t *testing.T) {
 	do(r, "/v1/subway/arrivals?station="+q("공덕"))
 	if n := f.calls.Load(); n != 9+1 {
 		t.Fatalf("원 호출 = %d, want 10(역 목록 9, ALL 1)", n)
+	}
+}
+
+func TestArrivalsByStationID(t *testing.T) {
+	r, _, _ := setup(t)
+	var body struct {
+		RealtimeArrivalList []struct{ BtrainNo string }
+	}
+	json.Unmarshal(do(r, "/v1/subway/arrivals?station="+q("응암")).Body.Bytes(), &body)
+	if len(body.RealtimeArrivalList) != 1 || body.RealtimeArrivalList[0].BtrainNo != "4" {
+		t.Fatalf("응암 = %+v, want 열차 4(statnId 1006000610의 응암순환(상선))", body.RealtimeArrivalList)
+	}
+}
+
+func TestStatnID(t *testing.T) {
+	for code, want := range map[string]string{"736": "1007000736", "234-3": "1002002343", "P549": "1005080549", "P157-1": "1001801571"} {
+		line := "0" + want[3:4] + "호선"
+		if got := statnID(line, code); got != want {
+			t.Errorf("statnID(%s, %s) = %s, want %s", line, code, got, want)
+		}
+	}
+}
+
+func TestStopsByName(t *testing.T) {
+	r, f, _ := setup(t)
+	var body struct {
+		MsgHeader struct{ HeaderCd string }
+		MsgBody   struct{ ItemList []struct{ StNm, ArsId string } }
+	}
+	raw := do(r, "/v1/bus/stops?name="+q("시청")).Body.Bytes()
+	json.Unmarshal(raw, &body)
+	if len(body.MsgBody.ItemList) != 3 {
+		t.Fatalf("시청 = %s, want arsId 0을 뺀 3행", raw)
+	}
+	before := f.calls.Load()
+	body.MsgBody.ItemList = nil
+	json.Unmarshal(do(r, "/v1/bus/stops?name="+q("시청역")).Body.Bytes(), &body)
+	if len(body.MsgBody.ItemList) != 2 || body.MsgBody.ItemList[0].ArsId != "02001" || f.calls.Load() != before {
+		t.Fatalf("시청역 = %+v 원 호출 %d, want 받아 둔 시청 결과에서 2행, 원 호출 0", body.MsgBody.ItemList, f.calls.Load()-before)
+	}
+	json.Unmarshal(do(r, "/v1/bus/stops?name="+q("없는곳")).Body.Bytes(), &body)
+	if body.MsgHeader.HeaderCd != "4" {
+		t.Fatalf("없는곳 headerCd = %s, want 4", body.MsgHeader.HeaderCd)
+	}
+	if c := do(r, "/v1/bus/stops?name="+q("역 ")).Code; c != 400 {
+		t.Fatalf("1글자 = %d, want 400", c)
+	}
+}
+
+func TestStopRoutesShareArrivals(t *testing.T) {
+	r, f, _ := setup(t)
+	if c := do(r, "/v1/bus/arrivals?arsId=12007").Code; c != 200 {
+		t.Fatalf("R8 = %d", c)
+	}
+	before := f.calls.Load()
+	var body struct {
+		MsgBody struct{ ItemList []map[string]string }
+	}
+	json.Unmarshal(do(r, "/v1/bus/stop-routes?arsId=12007").Body.Bytes(), &body)
+	if f.calls.Load() != before || len(body.MsgBody.ItemList) != 2 || body.MsgBody.ItemList[1]["staOrd"] != "5" {
+		t.Fatalf("R7 = %+v 원 호출 %d, want R8 응답에서 2행, 원 호출 0", body.MsgBody.ItemList, f.calls.Load()-before)
+	}
+	if _, ok := body.MsgBody.ItemList[0]["arrmsg1"]; ok {
+		t.Fatalf("R7에 도착 칸 arrmsg1이 남음")
+	}
+	for _, bad := range []string{"1234", "123456", "abcde", ""} {
+		if c := do(r, "/v1/bus/stop-routes?arsId="+bad).Code; c != 400 {
+			t.Fatalf("arsId %q = %d, want 400", bad, c)
+		}
+	}
+}
+
+func TestBusPositions(t *testing.T) {
+	r, f, _ := setup(t)
+	do(r, "/v1/bus/routes?number=470")
+	before := f.calls.Load()
+	var body struct {
+		MsgBody struct{ ItemList []map[string]string }
+	}
+	json.Unmarshal(do(r, "/v1/bus/positions?routeId=100100073").Body.Bytes(), &body)
+	if len(body.MsgBody.ItemList) != 2 || body.MsgBody.ItemList[0]["vehId"] != "113062016" || body.MsgBody.ItemList[0]["sectOrd"] != "11" {
+		t.Fatalf("R9 470 = %+v, want 원 응답 2행", body.MsgBody.ItemList)
+	}
+	if rec := do(r, "/v1/bus/positions?routeId=100100073"); rec.Header().Get("X-Cache") != "HIT" {
+		t.Fatalf("30초 안 2번째 X-Cache = %q, want HIT", rec.Header().Get("X-Cache"))
+	}
+	for target, want := range map[string]int{"/v1/bus/positions?routeId=999": 404, "/v1/bus/positions": 400, "/v1/bus/positions?routeId=%20": 400} {
+		if c := do(r, target).Code; c != want {
+			t.Errorf("%s = %d, want %d", target, c, want)
+		}
+	}
+	if n := f.calls.Load() - before; n != 1 {
+		t.Fatalf("원 호출 = %d, want 1(첫 R9만)", n)
 	}
 }

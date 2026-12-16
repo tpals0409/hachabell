@@ -1,5 +1,5 @@
 // 하차벨 중계 서버. 앱 대신 서울 버스와 지하철 API를 부르고, 받아 둔 응답을 여러 승객에게 나눠 줌.
-// 기준: docs/requirements.md 5-2절(R1~R5, 오류 상태, 받아 둔 응답의 규칙).
+// 기준: docs/requirements.md 5-2절(R1~R9, 오류 상태, 받아 둔 응답의 규칙).
 // 불변식: 인증키는 환경 변수에서만 읽고 응답, 로그, 오류 글에 넣지 않음. 응답 본문은 원 API의 JSON 꼴.
 // 실행: DATA_GO_KR_KEY_ENCODED, SEOUL_OPENAPI_KEY, SEOUL_SUBWAY_KEY를 둔 채 `go run .`(implementation/server/README.md).
 package main
@@ -20,17 +20,22 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 type config struct {
-	busBase, listBase, liveBase string
-	busKey, listKey, liveKey    string
+	busBase, stopBase        string
+	posBase                  string
+	listBase, liveBase       string
+	busKey, listKey, liveKey string
 }
 
-// 받아 두는 초. 5-2절 표의 "받아 두는 초" 칸. 환경 변수 TTL_R1~TTL_R5(초)로 덮어씀.
+// 받아 두는 초. 5-2절 표의 "받아 두는 초" 칸. 환경 변수 TTL_R1~TTL_R9(초)로 덮어씀.
 var defaultTTL = map[string]time.Duration{
 	"R1": 86400 * time.Second, "R2": 86400 * time.Second, "R3": 86400 * time.Second,
 	"R4": 30 * time.Second, "R5": 30 * time.Second,
+	"R6": 86400 * time.Second, "R7": 86400 * time.Second, "R8": 30 * time.Second,
+	"R9": 30 * time.Second,
 }
 
 var subwayLines = []string{"01호선", "02호선", "03호선", "04호선", "05호선", "06호선", "07호선", "08호선", "09호선"}
@@ -71,6 +76,8 @@ var (
 // 역 목록 키의 한도는 미확인이라 1,000으로 둔 가정.
 var budgetOf = map[string]string{
 	"getBusRouteList": "BUS_ROUTES", "getStaionByRoute": "BUS_STATIONS",
+	"getStationByName": "BUS_STOP_NAME", "getStationByUid": "BUS_STOP_UID",
+	"getBusPosByRtid":           "BUS_POS",
 	"SearchSTNBySubwayLineInfo": "SUBWAY_LIST",
 	"realtimePosition":          "SUBWAY_LIVE", "realtimeStationArrival": "SUBWAY_LIVE",
 }
@@ -362,6 +369,186 @@ func (r *relay) stationsHandler(q url.Values) result {
 	})
 }
 
+// ---- R9: 노선의 버스 위치
+
+// 행의 sectOrd는 그 버스가 마지막으로 지난 정류장의 R2 seq이고 lastStnId는 그 정류장의 station.
+// stopFlag "1"이면 그 정류장에 서 있음. 2026-12-16 09:12 470 원 응답 24대 모두 sectOrd가 lastStnId의 seq와 같음
+// (scratchpad/s7t2). nextStId는 다음 정류장이 아니라 몇 정류장 뒤를 가리키는 행이 있어 쓰지 않음.
+func (r *relay) busPositionsHandler(q url.Values) result {
+	id := strings.TrimSpace(q.Get("routeId"))
+	if id == "" {
+		return errResult(http.StatusBadRequest)
+	}
+	list, _, _, err := r.busRoutes()
+	if err != nil {
+		return failResult(err)
+	}
+	if !list.ids[id] {
+		return errResult(http.StatusNotFound)
+	}
+	return r.passthrough("bus:pos:"+id, "R9", func() ([]byte, error) {
+		return r.upstream("getBusPosByRtid", "busRouteId="+id,
+			r.cfg.posBase+"/getBusPosByRtid?serviceKey="+r.cfg.busKey+"&busRouteId="+url.QueryEscape(id)+"&resultType=json", busOK)
+	})
+}
+
+// ---- R6, R7, R8: 버스 정류장
+
+// R7, R8로 부를 수 없는 행(arsId "0")은 뺌. 2026-12-16 "역" 2,703행 가운데 260행(5-2절 R6).
+type stopRow struct {
+	name string
+	raw  json.RawMessage
+}
+
+func (r *relay) stopsByName(name string) ([]stopRow, time.Time, string, error) {
+	v, at, state, err := r.cached("bus:name:"+name, r.ttl("R6"), func() (any, error) {
+		b, err := r.upstream("getStationByName", "stSrch="+name,
+			r.cfg.stopBase+"/getStationByName?serviceKey="+r.cfg.busKey+"&stSrch="+url.QueryEscape(name)+"&resultType=json", busOK)
+		if err != nil {
+			return nil, err
+		}
+		var body struct {
+			MsgBody *struct{ ItemList []json.RawMessage } `json:"msgBody"`
+		}
+		if json.Unmarshal(b, &body) != nil {
+			return nil, errUpstream
+		}
+		rows := []stopRow{}
+		if body.MsgBody != nil {
+			for _, raw := range body.MsgBody.ItemList {
+				var it struct{ StNm, ArsId string }
+				if json.Unmarshal(raw, &it) == nil && it.ArsId != "0" && it.ArsId != "" {
+					rows = append(rows, stopRow{name: it.StNm, raw: raw})
+				}
+			}
+		}
+		return rows, nil
+	})
+	if err != nil {
+		return nil, at, state, err
+	}
+	return v.([]stopRow), at, state, nil
+}
+
+// 원 API는 stNm에 글자가 든 행을 자르지 않고 모두 줌(5-2절 R6). 그래서 물음 글자를 품은 짧은 글자의
+// 받아 둔 결과가 있으면 그 안에서 거르면 원 결과와 같음.
+func (r *relay) stopsFromShorter(name string) ([]stopRow, time.Time, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	best, bestLen := entry{}, 0
+	for k, e := range r.cache {
+		q, ok := strings.CutPrefix(k, "bus:name:")
+		if !ok || q == name || !strings.Contains(name, q) || r.now().Sub(e.at) >= r.ttl("R6") {
+			continue
+		}
+		if n := len(q); n > bestLen {
+			best, bestLen = e, n
+		}
+	}
+	if bestLen == 0 {
+		return nil, time.Time{}, false
+	}
+	return best.val.([]stopRow), best.at, true
+}
+
+func (r *relay) stopsHandler(q url.Values) result {
+	name := strings.TrimSpace(q.Get("name"))
+	if name == "" || utf8.RuneCountInString(name) < 2 {
+		return errResult(http.StatusBadRequest)
+	}
+	rows, at, found := r.stopsFromShorter(name)
+	state := "HIT"
+	if !found {
+		var err error
+		if rows, at, state, err = r.stopsByName(name); err != nil {
+			return failResult(err)
+		}
+	}
+	var items []json.RawMessage
+	for _, row := range rows {
+		if strings.Contains(row.name, name) {
+			items = append(items, row.raw)
+		}
+	}
+	return result{status: http.StatusOK, body: busBody(items), at: at, ttl: r.ttl("R6"), state: state}
+}
+
+var arsIDPattern = regexp.MustCompile(`^[0-9]{5}$`)
+
+// R7이 하루 받아 두는 칸. 도착 칸은 30초면 묵어 R7에 남기지 않음(5-2절 R7).
+var stopRouteFields = []string{"busRouteId", "rtNm", "adirection", "staOrd", "routeType", "stNm", "arsId"}
+
+func stopRoutesBody(uid []byte) []byte {
+	var body struct {
+		MsgHeader json.RawMessage `json:"msgHeader"`
+		MsgBody   *struct {
+			ItemList []map[string]json.RawMessage `json:"itemList"`
+		} `json:"msgBody"`
+	}
+	if json.Unmarshal(uid, &body) != nil {
+		return uid
+	}
+	items := []map[string]json.RawMessage{}
+	if body.MsgBody != nil {
+		for _, it := range body.MsgBody.ItemList {
+			kept := map[string]json.RawMessage{}
+			for _, f := range stopRouteFields {
+				if v, ok := it[f]; ok {
+					kept[f] = v
+				}
+			}
+			items = append(items, kept)
+		}
+	}
+	b, _ := json.Marshal(map[string]any{"msgHeader": body.MsgHeader, "msgBody": map[string]any{"itemList": items}})
+	return b
+}
+
+// stopArrivals는 R8의 원 호출. 받은 응답으로 같은 arsId의 R7도 채움(5-2절 R7 "R8이 같은 arsId로 부른 응답으로도 채움").
+func (r *relay) stopArrivals(ars string) (any, time.Time, string, error) {
+	return r.cached("bus:uid:"+ars, r.ttl("R8"), func() (any, error) {
+		b, err := r.upstream("getStationByUid", "arsId="+ars,
+			r.cfg.stopBase+"/getStationByUid?serviceKey="+r.cfg.busKey+"&arsId="+ars+"&resultType=json", busOK)
+		if err != nil {
+			return nil, err
+		}
+		r.mu.Lock()
+		r.cache["bus:routes:"+ars] = entry{val: stopRoutesBody(b), at: r.now()}
+		r.mu.Unlock()
+		return b, nil
+	})
+}
+
+func (r *relay) stopArrivalsHandler(q url.Values) result {
+	ars := strings.TrimSpace(q.Get("arsId"))
+	if !arsIDPattern.MatchString(ars) {
+		return errResult(http.StatusBadRequest)
+	}
+	v, at, state, err := r.stopArrivals(ars)
+	if err != nil {
+		return failResult(err)
+	}
+	return result{status: http.StatusOK, body: v.([]byte), at: at, ttl: r.ttl("R8"), state: state}
+}
+
+func (r *relay) stopRoutesHandler(q url.Values) result {
+	ars := strings.TrimSpace(q.Get("arsId"))
+	if !arsIDPattern.MatchString(ars) {
+		return errResult(http.StatusBadRequest)
+	}
+	v, at, state, err := r.cached("bus:routes:"+ars, r.ttl("R7"), func() (any, error) {
+		b, _, _, err := r.stopArrivals(ars)
+		if err != nil {
+			return nil, err
+		}
+		return stopRoutesBody(b.([]byte)), nil
+	})
+	if err != nil {
+		return failResult(err)
+	}
+	return result{status: http.StatusOK, body: v.([]byte), at: at, ttl: r.ttl("R7"), state: state}
+}
+
 // ---- R3, R4, R5: 지하철
 
 type subwayStation struct {
@@ -372,6 +559,28 @@ type subwayStation struct {
 type subwayList struct {
 	stations []subwayStation
 	plain    map[string]bool
+	ids      map[string]map[string]bool
+}
+
+// 역 번호(FR_CODE)를 도착 정보의 statnId로. "736" → "1007000736", "P549" → "1005080549", "P157-1" → "1001801571".
+// 앱 SubwayLine.statnId와 같은 규칙.
+func statnID(line, code string) string {
+	digits := strings.Map(func(c rune) rune {
+		if c >= '0' && c <= '9' {
+			return c
+		}
+		return -1
+	}, code)
+	pad := func(n int) string { return strings.Repeat("0", max(0, n-len(digits))) + digits }
+	tail := pad(6)
+	if strings.HasPrefix(code, "P") {
+		prefix := "08"
+		if strings.Contains(code, "-") {
+			prefix = "80"
+		}
+		tail = prefix + pad(4)
+	}
+	return "100" + strings.TrimPrefix(strings.TrimSuffix(line, "호선"), "0") + tail
 }
 
 var subName = regexp.MustCompile(`\s*\(.*?\)`)
@@ -381,7 +590,7 @@ func plainName(s string) string { return strings.TrimSpace(subName.ReplaceAllStr
 
 func (r *relay) subwayStations() (*subwayList, time.Time, string, error) {
 	v, at, state, err := r.cached("subway:list", r.ttl("R3"), func() (any, error) {
-		list := &subwayList{plain: map[string]bool{}}
+		list := &subwayList{plain: map[string]bool{}, ids: map[string]map[string]bool{}}
 		for _, line := range subwayLines {
 			b, err := r.upstream("SearchSTNBySubwayLineInfo", "line="+line,
 				r.cfg.listBase+"/"+url.PathEscape(r.cfg.listKey)+"/json/SearchSTNBySubwayLineInfo/1/1000/%20/%20/"+url.PathEscape(line), listOK)
@@ -398,12 +607,19 @@ func (r *relay) subwayStations() (*subwayList, time.Time, string, error) {
 				continue
 			}
 			for _, raw := range body.List.Row {
-				var it struct{ STATION_NM, LINE_NUM string }
+				var it struct{ STATION_NM, LINE_NUM, FR_CODE string }
 				if json.Unmarshal(raw, &it) != nil {
 					continue
 				}
 				list.stations = append(list.stations, subwayStation{name: it.STATION_NM, line: it.LINE_NUM, raw: raw})
-				list.plain[plainName(it.STATION_NM)] = true
+				plain := plainName(it.STATION_NM)
+				list.plain[plain] = true
+				if it.FR_CODE != "" {
+					if list.ids[plain] == nil {
+						list.ids[plain] = map[string]bool{}
+					}
+					list.ids[plain][statnID(it.LINE_NUM, it.FR_CODE)] = true
+				}
 			}
 		}
 		if len(list.stations) == 0 {
@@ -461,8 +677,9 @@ func (r *relay) positionsHandler(q url.Values) result {
 }
 
 type arrivalRow struct {
-	plain string
-	raw   json.RawMessage
+	plain   string
+	statnID string
+	raw     json.RawMessage
 }
 
 // 모든 역의 도착 정보. 역마다 부르면 원 API가 부역명까지 붙인 이름만 받아(왜 121) ALL 1번으로 받아 둠(5-2절 R5).
@@ -480,9 +697,9 @@ func (r *relay) allArrivals() ([]arrivalRow, time.Time, string, error) {
 		}
 		rows := make([]arrivalRow, 0, len(body.RealtimeArrivalList))
 		for _, raw := range body.RealtimeArrivalList {
-			var it struct{ StatnNm string }
+			var it struct{ StatnNm, StatnId string }
 			if json.Unmarshal(raw, &it) == nil {
-				rows = append(rows, arrivalRow{plain: plainName(it.StatnNm), raw: raw})
+				rows = append(rows, arrivalRow{plain: plainName(it.StatnNm), statnID: it.StatnId, raw: raw})
 			}
 		}
 		return rows, nil
@@ -509,9 +726,12 @@ func (r *relay) arrivalsHandler(q url.Values) result {
 	if err != nil {
 		return failResult(err)
 	}
+	// 이름만으로는 도착 정보의 역 이름이 역 목록과 다른 역(이수 "총신대입구(이수)", 자양 "뚝섬유원지",
+	// 응암 "응암순환(상선)")이 0행이라 statnId로도 맞춤(2026-12-16 ALL 응답, tickets/S5-T2.md 단위 2).
+	ids := list.ids[station]
 	items := []json.RawMessage{}
 	for _, row := range rows {
-		if row.plain == station {
+		if row.plain == station || ids[row.statnID] {
 			items = append(items, row.raw)
 		}
 	}
@@ -570,6 +790,10 @@ func (r *relay) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		"/v1/subway/stations":  r.subwayStationsHandler,
 		"/v1/subway/positions": r.positionsHandler,
 		"/v1/subway/arrivals":  r.arrivalsHandler,
+		"/v1/bus/stops":        r.stopsHandler,
+		"/v1/bus/stop-routes":  r.stopRoutesHandler,
+		"/v1/bus/arrivals":     r.stopArrivalsHandler,
+		"/v1/bus/positions":    r.busPositionsHandler,
 	}
 	switch h, ok := handlers[req.URL.Path]; {
 	case req.URL.Path == "/healthz":
@@ -638,6 +862,8 @@ func loadConfig() (*config, error) {
 	// https는 원 API가 응답하지 않아 http를 씀(docs/requirements.md 5-1절).
 	cfg := &config{
 		busBase:  env("BUS_API_BASE", "http://ws.bus.go.kr/api/rest/busRouteInfo"),
+		stopBase: env("BUS_STOP_API_BASE", "http://ws.bus.go.kr/api/rest/stationinfo"),
+		posBase:  env("BUS_POS_API_BASE", "http://ws.bus.go.kr/api/rest/buspos"),
 		listBase: env("SUBWAY_LIST_API_BASE", "http://openapi.seoul.go.kr:8088"),
 		liveBase: env("SUBWAY_LIVE_API_BASE", "http://swopenAPI.seoul.go.kr/api/subway"),
 		busKey:   os.Getenv("DATA_GO_KR_KEY_ENCODED"),

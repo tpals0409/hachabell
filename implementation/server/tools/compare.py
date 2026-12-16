@@ -17,7 +17,8 @@ live_key = os.environ["SEOUL_SUBWAY_KEY"]
 keys = [k for k in (bus_key, list_key, live_key, urllib.parse.unquote(bus_key), os.environ.get("DATA_GO_KR_KEY", "")) if k]
 q = urllib.parse.quote
 
-# docs/requirements.md 5-2절 표의 "응답 칸(서버가 남길 칸)". 마지막 칸이 None이면 행 전체와 차례를 견줌, "set"이면 행 집합.
+# docs/requirements.md 5-2절 표의 "응답 칸(서버가 남길 칸)". 마지막 칸이 None이면 그 칸들과 행 차례를 견줌, "set"이면 행 집합.
+# None은 행 전체가 아니라 그 칸만 견줌. 하루 받아 두는 R1, R2에서 원 API가 날마다 바꾸는 칸(firstBusTm의 날짜, sectSpd)이 어긋나 종료 1이 됨(2026-12-16).
 R1 = ["busRouteId", "busRouteNm", "stStationNm", "edStationNm", "routeType"]
 STN = ["STATION_CD", "STATION_NM", "LINE_NUM", "FR_CODE"]
 cases = [
@@ -70,8 +71,8 @@ for name, path, origin, items_of, fields, live_id in cases:
         same = sorted(i[live_id] for i in r_items) == sorted(i[live_id] for i in o_items)
         how = f"{live_id} 목록 같음={same}"
     else:
-        same = r_items == o_items
-        how = f"행 전체 같음={same}"
+        same = [{f: i.get(f) for f in fields} for i in r_items] == [{f: i.get(f) for f in fields} for i in o_items]
+        how = f"남길 칸과 차례 같음={same}"
     ok = rs == 200 and len(r_items) > 0 and not lacking and "Age" in rh and (same or live_id not in (None, "set"))
     failed += 0 if ok else 1
     print(f"{name}: 중계 {rs} {len(r_items)}행 X-Cache={rh.get('X-Cache')} Age={rh.get('Age')} / 원 {os_} {len(o_items)}행 / 빠진 칸 {lacking or '없음'} / {how}")
